@@ -1,0 +1,1107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#07060a">
+<title>Grave Vault: Horror APK Store</title>
+<style>
+:root{
+  --bg:#07060a; --panel:#121017; --panel2:#1a1620; --line:#2e2634;
+  --text:#ece6ee; --muted:#9d92a4; --blood:#c1121f; --blood2:#ff3347;
+  --toxic:#8cff9b; --radius:16px; --cube:180px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{
+  min-height:100vh;color:var(--text);
+  font-family:system-ui,-apple-system,Roboto,"Segoe UI",sans-serif;line-height:1.5;
+  background:var(--bg);
+  overflow-x:hidden;
+}
+body:has([popover]:popover-open){overflow:hidden}
+button,input,select,textarea{font:inherit;color:inherit}
+input,select,textarea{
+  width:100%;min-height:46px;padding:10px 14px;font-size:16px;
+  background:#0c0a10;border:1px solid var(--line);border-radius:12px;
+}
+textarea{min-height:88px;resize:vertical}
+:focus-visible{outline:2px solid var(--blood2);outline-offset:2px}
+[hidden]{display:none!important}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.wrap{width:min(1100px,100%);margin:0 auto;padding:0 16px}
+
+/* Buttons */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  min-height:44px;padding:10px 18px;border-radius:12px;cursor:pointer;
+  border:1px solid var(--line);background:var(--panel2);font-weight:700;
+  touch-action:manipulation;transition:transform .15s,box-shadow .2s;
+}
+.btn:active{transform:scale(.96)}
+.btn-primary{background:linear-gradient(135deg,var(--blood),#6d0a12);border-color:var(--blood2);box-shadow:0 0 18px #c1121f55}
+.btn-small{min-height:36px;padding:4px 12px;font-size:.85rem}
+.btn-block{width:100%}
+
+/* Header, search, filters */
+header{
+  position:sticky;top:0;z-index:40;padding:env(safe-area-inset-top) 0 10px;
+  background:#07060ad9;border-bottom:1px solid var(--line);
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:10px}
+.topbar .logo{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.topbar .btn{position:static;margin:0;width:auto;white-space:nowrap;flex-shrink:0}
+.logo{font-size:1.25rem;font-weight:900;letter-spacing:2px;text-transform:uppercase;text-shadow:0 0 12px var(--blood)}
+.logo span{color:var(--blood2)}
+.search{margin-top:10px}
+.filters{display:flex;gap:8px;overflow-x:auto;padding:10px 16px 2px;scrollbar-width:none}
+.filters::-webkit-scrollbar{display:none}
+.filters label{flex:0 0 auto;cursor:pointer}
+.filters input{position:absolute;opacity:0;width:1px;height:1px;min-height:0}
+.chip{display:block;padding:8px 18px;border:1px solid var(--line);border-radius:999px;background:var(--panel);color:var(--muted);font-weight:600}
+.filters input:checked+.chip{background:var(--blood);border-color:var(--blood2);color:#fff}
+.filters input:focus-visible+.chip{outline:2px solid #fff;outline-offset:1px}
+
+/* 3D hero: vault pedestal and core */
+.hero{display:grid;gap:12px;padding:28px 16px;text-align:center}
+.hero h1{font-size:clamp(1.8rem,8vw,3rem);line-height:1.1;text-transform:uppercase}
+.hero p{color:var(--muted)}
+.stage{--w:calc(var(--cube)*.82);--h:calc(var(--cube)*1.14);--d:52px;
+  height:320px;display:grid;place-items:center;perspective:850px;touch-action:pan-y;user-select:none;position:relative;isolation:isolate}
+.stage>*{grid-area:1/1}
+.ring,.reticle{pointer-events:none}
+.ring{z-index:-1;width:calc(var(--cube)*1.55);aspect-ratio:1;border-radius:50%;
+  border:2px solid #ff33473d;border-top-color:var(--blood2);box-shadow:0 0 14px #c1121f55,inset 0 0 14px #c1121f33;
+  transform:rotateX(72deg) rotateY(-14deg);animation:orbit 9s linear infinite}
+.ring2{width:calc(var(--cube)*1.3);border-color:#cfd3da33;border-bottom-color:#e8ebf0;
+  --tx:64deg;--ty:28deg;transform:rotateX(64deg) rotateY(28deg);animation-duration:13s;animation-direction:reverse}
+.reticle{--c:linear-gradient(var(--blood2),var(--blood2));width:calc(var(--w) + 60px);height:calc(var(--h) + 50px);opacity:.75;
+  background:var(--c) 0 0/22px 2px,var(--c) 0 0/2px 22px,var(--c) 100% 0/22px 2px,var(--c) 100% 0/2px 22px,
+    var(--c) 0 100%/22px 2px,var(--c) 0 100%/2px 22px,var(--c) 100% 100%/22px 2px,var(--c) 100% 100%/2px 22px;
+  background-repeat:no-repeat}
+.stage::after{content:"";position:absolute;z-index:-1;bottom:0;left:50%;translate:-50% 0;
+  width:calc(var(--cube)*1.3);height:36px;border-radius:50%;
+  background:radial-gradient(ellipse closest-side,#000 0,#000b 25%,#ff334788 58%,transparent);
+  filter:blur(3px);animation:shadow 5s ease-in-out infinite}
+.cube{width:var(--w);height:var(--h);position:relative;transform-style:preserve-3d;
+  animation:spin 18s linear infinite,lift 5s ease-in-out infinite}
+.stage:hover .cube,.stage:active .cube,.cube.is-dragging,.stage:hover::after,.stage:active::after{animation-play-state:paused}
+.stage:has(.is-dragging)::after{animation:none}
+.face{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;
+  overflow:hidden;border:1px solid #ff3347aa;border-radius:10px;font-weight:900;letter-spacing:2px;text-transform:uppercase;
+  background:linear-gradient(145deg,#ffffff1c,transparent 32%),linear-gradient(#1b0b12f2,#060508fa);
+  box-shadow:inset 0 0 0 4px #000a,inset 0 0 26px #c1121f99,0 0 16px #c1121f66;backface-visibility:hidden}
+.face::before{content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(transparent 42%,#ff66772e 50%,transparent 58%) 0 0/100% 300%,
+    repeating-linear-gradient(#fff0 0 3px,#ffffff0d 3px 4px);
+  animation:shimmer 4s linear infinite}
+.face b{font-size:3.2rem;line-height:1;filter:drop-shadow(0 6px 10px #000)}
+.f1{transform:translateZ(calc(var(--d)/2))}
+.f3{transform:rotateY(180deg) translateZ(calc(var(--d)/2))}
+.f2,.f4{width:var(--d);left:calc((var(--w) - var(--d))/2);writing-mode:vertical-rl;font-size:.75rem}
+.f2{transform:rotateY(90deg) translateZ(calc(var(--w)/2))}
+.f4{transform:rotateY(-90deg) translateZ(calc(var(--w)/2))}
+.f5,.f6{height:var(--d);top:calc((var(--h) - var(--d))/2)}
+.f5{transform:rotateX(90deg) translateZ(calc(var(--h)/2))}
+.f6{transform:rotateX(-90deg) translateZ(calc(var(--h)/2))}
+:is(.f2,.f4,.f5,.f6) b{font-size:1.3rem}
+@keyframes spin{from{transform:rotateX(-14deg) rotateY(0)}to{transform:rotateX(-14deg) rotateY(360deg)}}
+@keyframes lift{0%,100%{translate:0 0}50%{translate:0 -18px}}
+@keyframes shadow{0%,100%{scale:1;opacity:1;filter:blur(3px)}50%{scale:.68;opacity:.5;filter:blur(9px)}}
+@keyframes orbit{from{transform:rotateX(var(--tx,72deg)) rotateY(var(--ty,-14deg)) rotateZ(0)}to{transform:rotateX(var(--tx,72deg)) rotateY(var(--ty,-14deg)) rotateZ(360deg)}}
+@keyframes shimmer{from{background-position:0 100%,0 0}to{background-position:0 0,0 0}}
+
+/* Low-power pill switch */
+.lite-toggle{display:inline-flex;align-items:center;gap:10px;margin-top:10px;min-height:44px;padding:6px 16px 6px 8px;cursor:pointer;
+  color:var(--muted);font-size:.85rem;font-weight:600;background:#0c0a10;border:1px solid var(--line);border-radius:999px}
+.lite-toggle input{appearance:none;-webkit-appearance:none;flex:0 0 auto;position:relative;width:44px;height:26px;min-height:0;padding:0;
+  border-radius:999px;background:var(--panel2);border:1px solid var(--line);cursor:pointer;transition:background .2s}
+.lite-toggle input::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:var(--muted);transition:transform .2s}
+.lite-toggle input:checked{background:var(--blood);border-color:var(--blood2)}
+.lite-toggle input:checked::after{transform:translateX(18px);background:#fff}
+.lite-toggle:has(input:checked){color:var(--text);border-color:var(--blood)}
+
+/* Cards */
+.section-title{margin:8px 0 14px;font-size:1.2rem;text-transform:uppercase;letter-spacing:2px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:18px;padding-bottom:40px}
+.card-shell{perspective:900px}
+.card{
+  --rx:0deg;--ry:0deg;
+  height:100%;display:flex;flex-direction:column;background:var(--panel);
+  border:1px solid var(--line);border-radius:var(--radius);
+  transform-style:preserve-3d;transform:rotateX(var(--rx)) rotateY(var(--ry));
+  transition:transform .2s ease-out,box-shadow .2s,border-color .2s;
+}
+@media (hover:hover){.card:hover{--rx:5deg;--ry:-6deg;border-color:var(--blood);box-shadow:0 18px 35px #c1121f33}}
+.card:active,.card:focus-within{--rx:3deg;--ry:-3deg;border-color:var(--blood)}
+.cover{
+  position:relative;aspect-ratio:16/10;display:grid;place-items:center;font-size:4.5rem;
+  border-radius:var(--radius) var(--radius) 0 0;transform-style:preserve-3d;
+  background:radial-gradient(circle at 70% 20%,var(--glow,#7a1020),transparent 55%),linear-gradient(160deg,#1c1424,#050406);
+}
+.cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:inherit}
+.cover-art{transform:translateZ(28px);filter:drop-shadow(0 8px 10px #000)}
+.badge{position:absolute;top:10px;left:10px;padding:3px 10px;border-radius:6px;font-size:.72rem;font-weight:900;background:#000c;color:var(--toxic);border:1px solid var(--toxic);transform:translateZ(36px)}
+.badge-price{left:auto;right:10px;color:#fff;border-color:var(--blood2)}
+.card-body{display:flex;flex-direction:column;gap:8px;flex:1;padding:14px}
+.card h3{font-size:1.1rem}
+.meta{display:flex;gap:12px;color:var(--muted);font-size:.8rem}
+.desc{color:var(--muted);font-size:.9rem;display:-webkit-box;-webkit-line-clamp:2;line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.card-foot{margin-top:auto;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.price{font-weight:900;font-size:1.1rem}
+.price small{display:block;color:var(--muted);font-size:.75rem;font-weight:500}
+.empty{text-align:center;color:var(--muted);padding:30px}
+
+/* CSS-only category filtering */
+body:has(#f-games:checked) .card-shell:not([data-type="game"]),
+body:has(#f-apps:checked) .card-shell:not([data-type="app"]),
+body:has(#f-free:checked) .card-shell:not([data-price="free"]),
+body:has(#f-paid:checked) .card-shell:not([data-price="paid"]){display:none}
+
+/* Modals */
+.modal{
+  position:fixed;inset:auto 0 0 0;margin:0 auto;width:min(520px,100%);max-width:100%;
+  max-height:92vh;max-height:92dvh;overflow-y:auto;overscroll-behavior:contain;
+  color:var(--text);background:var(--panel);border:1px solid var(--blood);border-bottom:0;
+  border-radius:22px 22px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));
+}
+.modal::backdrop{background:#000d}
+.modal:popover-open{animation:rise .25s ease-out}
+@keyframes rise{from{transform:translateY(40px);opacity:0}}
+.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.stack{display:grid;gap:12px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.inline{display:flex;gap:8px}
+.inline input{flex:1;min-width:0}
+.field{display:grid;gap:4px;font-size:.85rem;color:var(--muted)}
+.field>input,.field>select,.field>textarea{color:var(--text)}
+.box{border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--panel2)}
+fieldset.box{display:grid;gap:10px;min-width:0}
+legend{font-weight:700;padding:0 6px}
+.summary div{display:flex;justify-content:space-between;padding:3px 0}
+.summary .total{border-top:1px dashed var(--line);margin-top:6px;padding-top:8px;font-weight:900;font-size:1.15rem}
+.methods{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.methods label{cursor:pointer;text-align:center}
+.methods input{position:absolute;opacity:0;width:1px;height:1px;min-height:0}
+.methods span{display:block;padding:10px 4px;border:1px solid var(--line);border-radius:10px;font-weight:700}
+.methods input:checked+span{border-color:var(--blood2);background:#c1121f33}
+.methods input:focus-visible+span{outline:2px solid #fff}
+.hint{font-size:.8rem;color:var(--muted)}
+.msg{min-height:1.2em;font-size:.85rem;color:var(--toxic)}
+.switch{display:flex;align-items:center;justify-content:space-between;min-height:44px}
+.switch input{appearance:none;width:56px;height:30px;min-height:0;padding:0;border-radius:99px;position:relative;cursor:pointer}
+.switch input::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:var(--muted);transition:transform .2s}
+.switch input:checked{background:var(--blood)}
+.switch input:checked::after{transform:translateX(26px);background:#fff}
+.coupon-item{display:flex;justify-content:space-between;align-items:center;gap:8px;list-style:none}
+footer{text-align:center;color:var(--muted);font-size:.8rem;padding:24px 16px;border-top:1px solid var(--line)}
+
+@media (min-width:760px){
+  :root{--cube:210px}
+  .hero{grid-template-columns:1fr 1fr;align-items:center;text-align:left}
+  .modal{inset:0;margin:auto;height:fit-content;border-bottom:1px solid var(--blood);border-radius:22px}
+}
+
+/* Low-power and reduced-motion fallback: flat hero card, no tilt */
+body:has(#lite:checked) .cube,body.low-power .cube{animation:none;transform:none;transform-style:flat}
+body:has(#lite:checked) .face:not(.f1),body.low-power .face:not(.f1){display:none}
+body:has(#lite:checked) .f1,body.low-power .f1{transform:none}
+body:has(#lite:checked) .card,body.low-power .card{transform:none;transition:none}
+body:has(#lite:checked) header,body.low-power header{backdrop-filter:none}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  body:not(.motion-on) *,body:not(.motion-on) *::before,body:not(.motion-on) *::after{animation:none!important;transition:none!important}
+}
+body.is-scrolling .card{--rx:0deg!important;--ry:0deg!important}
+
+/* Card depth and foil glare */
+.card{--mx:50%;--my:50%;position:relative;will-change:transform}
+.card::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .2s;
+  background:radial-gradient(circle at var(--mx) var(--my),#ffffff26,transparent 40%),
+    linear-gradient(125deg,transparent 30%,#ff33472e 44%,#e8ebf02e 50%,#c1121f26 57%,transparent 70%);
+  background-size:100% 100%,220% 220%;background-position:0 0,var(--mx) var(--my);
+  mix-blend-mode:screen;transform:translateZ(40px)}
+.card:hover::after,.card:active::after,.card:focus-within::after{opacity:1}
+.card-body{transform-style:preserve-3d}
+.card h3,.card-foot{transform:translateZ(18px)}
+
+/* Low-power: switch off the new effects */
+body:has(#lite:checked) .ring,body.low-power .ring{display:none}
+body:has(#lite:checked) .face::before,body.low-power .face::before{animation:none;display:none}
+body:has(#lite:checked) .stage::after,body.low-power .stage::after{animation:none;filter:none}
+body:has(#lite:checked) .card::after,body.low-power .card::after{display:none}
+body:has(#lite:checked) :is(.card h3,.card-foot,.cover-art,.badge),body.low-power :is(.card h3,.card-foot,.cover-art,.badge){transform:none}
+body:has(#lite:checked) .card,body.low-power .card{will-change:auto}
+
+/* ---------- Rendering performance ---------- */
+.spot{position:absolute;inset:0 0 auto;height:100vh;z-index:-1;pointer-events:none;
+  background:radial-gradient(ellipse at 50% -10%,#3a0a12 0,transparent 55%)}
+
+/* Cheap static glows, no filters or blend modes */
+.btn{transition:transform .15s}
+.btn-primary{box-shadow:none}
+.ring{box-shadow:none}
+.face{box-shadow:inset 0 0 18px #c1121f99}
+.face b,.cover-art{filter:none}
+.card::after{mix-blend-mode:normal}
+
+/* Cards: contained shell with 8px of room for tilt; glow fades by opacity */
+.card-shell{position:relative;contain:layout style paint;padding:8px;margin:-8px}
+.card-shell::before{content:"";position:absolute;inset:8px;border-radius:var(--radius);pointer-events:none;
+  box-shadow:0 2px 8px #c1121f88;opacity:0;transition:opacity .2s}
+.card-shell:hover::before,.card-shell:focus-within::before{opacity:1}
+.card{transition:transform .2s ease-out;will-change:auto}
+.card:hover,.card:active{box-shadow:none;will-change:transform}
+
+/* Monolith: only transform-type properties and opacity animate */
+.cube.is-dragging,.stage:hover .cube{will-change:transform}
+.stage::after{filter:none}
+@keyframes shadow{0%,100%{scale:1;opacity:1}50%{scale:.68;opacity:.5}}
+.face::before{animation:none;background:repeating-linear-gradient(#fff0 0 3px,#ffffff0d 3px 4px)}
+.face::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(transparent 42%,#ff66772e 50%,transparent 58%);animation:shimmer 4s linear infinite}
+@keyframes shimmer{from{transform:translateY(-100%)}to{transform:translateY(100%)}}
+
+body:has(#lite:checked) .face::after{display:none}
+body:has(#lite:checked) .card:is(:hover,:active),body:has(#lite:checked) .cube{will-change:auto}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap topbar">
+    <div class="logo">Grave<span>Vault</span></div>
+  </div>
+  <div class="wrap search">
+    <label class="sr-only" for="search">Search games and apps</label>
+    <input type="search" id="search" placeholder="Search games and apps…" autocomplete="off">
+  </div>
+  <div class="wrap filters" role="radiogroup" aria-label="Category">
+    <label><input type="radio" name="filter" id="f-all" value="all" checked><span class="chip">All</span></label>
+    <label><input type="radio" name="filter" id="f-games" value="game"><span class="chip">Games</span></label>
+    <label><input type="radio" name="filter" id="f-apps" value="app"><span class="chip">Apps</span></label>
+    <label><input type="radio" name="filter" id="f-free" value="free"><span class="chip">Free</span></label>
+    <label><input type="radio" name="filter" id="f-paid" value="paid"><span class="chip">Paid</span></label>
+  </div>
+</header>
+
+<main>
+  <section class="wrap hero" aria-label="Featured">
+    <div>
+      <h1>Enter the Vault</h1>
+      <p>Survival-horror games and tools for Android.</p>
+      <label class="lite-toggle"><input type="checkbox" id="lite"> Low-power mode</label>
+    </div>
+    <div class="stage" id="stage">
+      <div class="ring" aria-hidden="true"></div>
+      <div class="ring ring2" aria-hidden="true"></div>
+      <div class="reticle" aria-hidden="true"></div>
+      <div class="cube" id="cube" aria-hidden="true">
+        <div class="face f1"><b>💀</b>Featured</div>
+        <div class="face f2"><b>🏚️</b>Asylum</div>
+        <div class="face f3"><b>🔦</b>Survive</div>
+        <div class="face f4"><b>🩸</b>New</div>
+        <div class="face f5"><b>👁️</b></div>
+        <div class="face f6"><b>🕯️</b></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap" aria-labelledby="libTitle">
+    <h2 class="section-title" id="libTitle">The Library</h2>
+    <div class="grid" id="grid">
+
+      <article class="card-shell" data-type="game" data-price="paid" data-id="1">
+        <div class="card">
+          <div class="cover" style="--glow:#7a1020">
+            <span class="cover-art" aria-hidden="true">🏥</span>
+            <span class="badge">APK</span><span class="badge badge-price">PAID</span>
+          </div>
+          <div class="card-body">
+            <h3>Night Ward</h3>
+            <div class="meta"><span>v1.2.0</span><span>148 MB</span></div>
+            <p class="desc">Escape an abandoned hospital while something listens for your footsteps.</p>
+            <div class="card-foot">
+              <div class="price">৳199<small>$1.70 USD</small></div>
+              <button type="button" class="btn btn-primary" popovertarget="checkoutModal">Buy</button>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <article class="card-shell" data-type="game" data-price="free" data-id="2">
+        <div class="card">
+          <div class="cover" style="--glow:#135238">
+            <span class="cover-art" aria-hidden="true">🌲</span>
+            <span class="badge">APK</span><span class="badge badge-price">FREE</span>
+          </div>
+          <div class="card-body">
+            <h3>Hollow Pines</h3>
+            <div class="meta"><span>v0.9.4</span><span>86 MB</span></div>
+            <p class="desc">Keep your lantern lit and find the way out before the forest closes.</p>
+            <div class="card-foot">
+              <div class="price">Free<small>$0.00 USD</small></div>
+              <button type="button" class="btn btn-primary" popovertarget="checkoutModal">Get</button>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <article class="card-shell" data-type="app" data-price="paid" data-id="3">
+        <div class="card">
+          <div class="cover" style="--glow:#3b1b6e">
+            <span class="cover-art" aria-hidden="true">📻</span>
+            <span class="badge">APK</span><span class="badge badge-price">PAID</span>
+          </div>
+          <div class="card-body">
+            <h3>Static Room</h3>
+            <div class="meta"><span>v2.0.1</span><span>24 MB</span></div>
+            <p class="desc">An eerie ambient soundboard for horror nights and tabletop games.</p>
+            <div class="card-foot">
+              <div class="price">৳99<small>$0.85 USD</small></div>
+              <button type="button" class="btn btn-primary" popovertarget="checkoutModal">Buy</button>
+            </div>
+          </div>
+        </div>
+      </article>
+
+    </div>
+    <p class="empty" id="emptyState" hidden>Nothing stirs here. Try another search.</p>
+  </section>
+</main>
+
+<footer>© 2026 GraveVault · Android APK downloads</footer>
+
+<!-- Checkout / Download -->
+<div class="modal" id="checkoutModal" popover role="dialog" aria-labelledby="coTitle">
+  <div class="modal-head">
+    <h2 id="coTitle">Checkout</h2>
+    <button type="button" class="btn btn-small" popovertarget="checkoutModal" popovertargetaction="hide" aria-label="Close">✕</button>
+  </div>
+  <form class="stack" id="checkoutForm">
+    <div class="box"><strong id="coItem">Night Ward</strong><div class="hint" id="coMeta">v1.2.0 · 148 MB · APK</div></div>
+    <div class="inline">
+      <label class="sr-only" for="coupon">Coupon code</label>
+      <input id="coupon" placeholder="Coupon code" autocapitalize="characters" autocomplete="off">
+      <button type="button" class="btn" id="applyCoupon">Apply</button>
+    </div>
+    <p class="msg" id="couponMsg" role="status"></p>
+    <div class="box summary">
+      <div><span>Price</span><span id="sumPrice">৳199 / $1.70</span></div>
+      <div><span>Discount</span><span id="sumDiscount">−৳0</span></div>
+      <div class="total"><span>Total</span><span id="sumTotal">৳199 / $1.70</span></div>
+    </div>
+    <fieldset class="box" id="payBox">
+      <legend>Pay, then enter TxID</legend>
+      <div class="methods" id="payMethods" style="grid-template-columns:repeat(auto-fit,minmax(70px,1fr))"></div>
+      <p class="hint" id="payInfo"></p>
+      <label class="field">Transaction ID (TxID)
+        <input id="txid" autocomplete="off" autocapitalize="characters" maxlength="40" placeholder="Enter TxID">
+      </label>
+    </fieldset>
+    <button type="button" class="btn btn-primary btn-block" id="downloadBtn" disabled>⬇ Download APK</button>
+  </form>
+</div>
+
+<!-- Admin -->
+<div class="modal" id="adminModal" popover role="dialog" aria-labelledby="adTitle">
+  <div class="modal-head">
+    <h2 id="adTitle">Admin</h2>
+    <button type="button" class="btn btn-small" popovertarget="adminModal" popovertargetaction="hide" aria-label="Close">✕</button>
+  </div>
+
+  <form class="stack" id="pinForm">
+    <label class="field">Email
+      <input type="email" id="adminUser" autocomplete="username" autocapitalize="none" spellcheck="false" required>
+    </label>
+    <label class="field">Password
+      <input type="password" id="adminPass" autocomplete="current-password" required>
+    </label>
+    <button type="submit" class="btn btn-primary" id="unlockBtn">Log in</button>
+    <p class="msg" id="pinMsg" role="status"></p>
+  </form>
+
+  <div class="stack" id="adminPanel" hidden>
+    <form class="stack" id="itemForm">
+      <input type="hidden" id="itemId">
+      <label class="field">Title<input id="itemTitle" required></label>
+      <div class="row">
+        <label class="field">Type<select id="itemType"><option value="game">Game</option><option value="app">App</option></select></label>
+        <label class="field">Version<input id="itemVersion" placeholder="1.0.0"></label>
+      </div>
+      <div class="row">
+        <label class="field">File size<input id="itemSize" placeholder="120 MB"></label>
+        <label class="field">Cover image URL<input type="url" id="itemCover"></label>
+      </div>
+      <label class="field">Short description<textarea id="itemDesc" maxlength="140"></textarea></label>
+      <label class="field">APK download URL<input type="url" id="itemApk"></label>
+      <label class="switch">Paid item<input type="checkbox" role="switch" id="itemPaid"></label>
+      <div class="row">
+        <label class="field">Price (BDT)<input type="number" id="itemBdt" min="0" step="1" inputmode="numeric"></label>
+        <label class="field">Price (USD)<input type="number" id="itemUsd" min="0" step="0.01" inputmode="decimal"></label>
+      </div>
+      <button type="button" class="btn btn-primary" id="saveItem">Add item</button>
+      <button type="button" class="btn" id="cancelEdit">Clear form</button>
+    </form>
+    <p class="msg" id="adminMsg" role="status"></p>
+    <fieldset class="box"><legend>Payment settings</legend>
+      <div class="stack" id="paySettings"></div>
+      <button type="button" class="btn btn-primary" id="savePay">Save payment settings</button>
+      <p class="msg" id="payMsg" role="status"></p>
+    </fieldset>
+    <fieldset class="box"><legend>Payments to check</legend><ul class="stack" id="orderList"></ul></fieldset>
+    <ul class="stack" id="adminList"></ul>
+
+    <fieldset class="box">
+      <legend>Coupon manager</legend>
+      <label class="switch">Show to all visitors<input type="checkbox" role="switch" id="newPublic"></label>
+      <div class="row">
+        <label class="field">Code<input id="newCode" autocapitalize="characters"></label>
+        <label class="field">Discount %<input type="number" id="newPercent" min="1" max="100" inputmode="numeric"></label>
+      </div>
+      <button type="button" class="btn" id="addCoupon">Add coupon</button>
+      <ul class="stack" id="couponList">
+        <li class="coupon-item"><span>SAMPLE10 · 10% off</span><button type="button" class="btn btn-small">Delete</button></li>
+      </ul>
+    </fieldset>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.js"></script>
+<script>
+(() => {
+'use strict';
+
+// Public values from Supabase > Project Settings > API keys. NEVER put the secret/service_role key here.
+const SUPABASE_URL = 'https://yzvkzudtyybruxdegfnb.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_uSeEd4ANCM7YJZ9CCOTHOw_O8Ryc-wn';
+const sb = window.supabase
+  ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: false } }) : null;
+const CACHE_MS = 60 * 60 * 1000;
+
+const KEYS = { cache: 'gv_cache', pay: 'gv_pay', orders: 'gv_orders', lite: 'gv_lite' };
+
+const DEFAULT_ITEMS = [
+  { id:'1', type:'game', title:'Night Ward', version:'1.2.0', size:'148 MB', desc:'Escape an abandoned hospital while something listens for your footsteps.', paid:true, bdt:199, usd:1.70, icon:'🏥', glow:'#7a1020', cover:'', apk:'' },
+  { id:'2', type:'game', title:'Hollow Pines', version:'0.9.4', size:'86 MB', desc:'Keep your lantern lit and find the way out before the forest closes.', paid:false, bdt:0, usd:0, icon:'🌲', glow:'#135238', cover:'', apk:'' },
+  { id:'3', type:'app', title:'Static Room', version:'2.0.1', size:'24 MB', desc:'An eerie ambient soundboard for horror nights and tabletop games.', paid:true, bdt:99, usd:0.85, icon:'📻', glow:'#3b1b6e', cover:'', apk:'' }
+];
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const safeUrl = u => {
+  try { const x = new URL(String(u).trim()); return /^https?:$/.test(x.protocol) ? x.href : ''; }
+  catch { return ''; }
+};
+// APKs must be HTTPS and served from another host (e.g. a releases subdomain or Drive)
+const downloadUrl = u => {
+  const href = safeUrl(u);
+  if (!href) return '';
+  const x = new URL(href);
+  return x.protocol === 'https:' && x.host !== location.host ? href : '';
+};
+function load(key, fallback, valid) {
+  try {
+    const v = JSON.parse(localStorage.getItem(key));
+    if (v !== null && valid(v)) return v;
+  } catch {}
+  return JSON.parse(JSON.stringify(fallback));
+}
+function save(key, value) {
+  try {
+    const next = JSON.stringify(value);
+    if (localStorage.getItem(key) !== next) localStorage.setItem(key, next);
+    return true;
+  }
+  catch { return false; }
+}
+
+const cached = load(KEYS.cache, null, v => Array.isArray(v?.items) && Date.now() - v.at < CACHE_MS);
+let items = cached?.items ?? DEFAULT_ITEMS.map(i => ({ ...i, apk: '' }));
+let orders = load(KEYS.orders, {}, v => typeof v === 'object');
+let publicCodes = [], current = null, discount = 0, code = '', link = '', busy = false;
+
+const METHODS = { bkash: 'bKash', nagad: 'Nagad', rocket: 'Rocket', card: 'Card' };
+let payments = load(KEYS.pay, null, v => Array.isArray(v?.rows) && Date.now() - v.at < CACHE_MS)?.rows ?? [];
+
+async function loadPayments() {
+  if (!sb) return;
+  const { data, error } = await sb.from('payment_settings').select('method,enabled,number,instructions,link').eq('enabled', true);
+  if (error) return; // keep the cached details
+  payments = data;
+  save(KEYS.pay, { at: Date.now(), rows: data });
+  renderPayments();
+}
+function renderPayments() {
+  const chosen = document.querySelector('input[name="method"]:checked')?.value;
+  const on = Object.keys(METHODS).filter(m => payments.some(p => p.method === m));
+  const active = on.includes(chosen) ? chosen : on[0];
+  $('payMethods').innerHTML = on.map(m =>
+    `<label><input type="radio" name="method" value="${m}"${m === active ? ' checked' : ''}><span>${METHODS[m]}</span></label>`).join('');
+  showPayInfo();
+  updateCheckout();
+}
+function showPayInfo() {
+  const m = document.querySelector('input[name="method"]:checked')?.value;
+  const p = payments.find(x => x.method === m), url = p && safeUrl(p.link);
+  $('payInfo').innerHTML = !p ? 'Payment details are unavailable right now.'
+    : (p.number ? `Send to: <strong>${esc(p.number)}</strong><br>` : '') + esc(p.instructions) +
+      (url ? `<br><a class="btn btn-small" href="${esc(url)}" target="_blank" rel="noopener noreferrer">Open payment page</a>` : '');
+}
+$('payMethods').addEventListener('change', showPayInfo);
+
+async function loadShared() {
+  loadPayments();
+  if (!sb) return;
+  const [g, c] = await Promise.all([
+    sb.from('games').select('*').order('created_at'),
+    sb.from('coupons').select('code,percent').eq('active', true).eq('is_public', true)
+  ]);
+  if (!g.error) {
+    items = g.data.map(r => ({ ...r, desc: r.description }));
+    save(KEYS.cache, { at: Date.now(), items });
+    render();
+  }
+  publicCodes = c.data ?? [];
+}
+
+/* ---------- Catalog ---------- */
+const grid = $('grid');
+const priceHtml = i => i.paid ? `৳${esc(i.bdt)}<small>$${Number(i.usd).toFixed(2)} USD</small>` : 'Free<small>$0.00 USD</small>';
+
+function render() {
+  grid.innerHTML = items.map(i => `
+    <article class="card-shell" data-type="${i.type === 'app' ? 'app' : 'game'}" data-price="${i.paid ? 'paid' : 'free'}" data-id="${esc(i.id)}">
+      <div class="card">
+        <div class="cover" style="--glow:${/^#[0-9a-f]{6}$/i.test(i.glow) ? i.glow : '#7a1020'}">
+          <span class="cover-art" aria-hidden="true">${esc(i.icon || (i.type === 'app' ? '📱' : '💀'))}</span>
+          ${safeUrl(i.cover) ? `<img src="${esc(safeUrl(i.cover))}" alt="${esc(i.title)} cover" loading="lazy">` : ''}
+          <span class="badge">APK</span><span class="badge badge-price">${i.paid ? 'PAID' : 'FREE'}</span>
+        </div>
+        <div class="card-body">
+          <h3>${esc(i.title)}</h3>
+          <div class="meta"><span>v${esc(i.version)}</span><span>${esc(i.size)}</span></div>
+          <p class="desc">${esc(i.desc)}</p>
+          <div class="card-foot">
+            <div class="price">${priceHtml(i)}</div>
+            <button type="button" class="btn btn-primary" popovertarget="checkoutModal">${i.paid ? 'Buy' : 'Get'}</button>
+          </div>
+        </div>
+      </div>
+    </article>`).join('');
+  grid.querySelectorAll('img').forEach(img => img.addEventListener('error', () => img.remove()));
+  applyFilters();
+  syncCube();
+}
+
+function applyFilters() {
+  const q = $('search').value.trim().toLowerCase();
+  const f = document.querySelector('input[name="filter"]:checked').value;
+  let shown = 0;
+  grid.querySelectorAll('.card-shell').forEach(card => {
+    const i = items.find(x => x.id === card.dataset.id);
+    const inCategory = f === 'all' || card.dataset.type === f || card.dataset.price === f;
+    const ok = inCategory && `${i.title} ${i.desc}`.toLowerCase().includes(q);
+    card.hidden = !ok;
+    if (ok) shown++;
+  });
+  $('emptyState').hidden = shown > 0;
+}
+let searchTimer;
+$('search').addEventListener('input', () => {
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(applyFilters, 120);
+});
+document.querySelectorAll('input[name="filter"]').forEach(r => r.addEventListener('change', applyFilters));
+
+/* ---------- Checkout: prices here are display only; the database decides ---------- */
+const total = () => !current.paid ? 0 : Math.ceil(current.bdt * (100 - discount) / 100);
+const say = m => { $('couponMsg').textContent = m; };
+function updateCheckout() {
+  if (!current) return;
+  const bdt = current.paid ? current.bdt : 0, due = total(), order = orders[current.id];
+  const usd = current.paid ? Number(current.usd) : 0;
+  $('sumPrice').textContent = `৳${bdt} / $${usd.toFixed(2)}`;
+  $('sumDiscount').textContent = `−৳${bdt - due}`;
+  $('sumTotal').textContent = `৳${due} / $${(usd * (100 - discount) / 100).toFixed(2)}`;
+  $('payBox').hidden = !due || !!order;
+  $('downloadBtn').disabled = busy || !sb || (!link && !order && due > 0 && (!$('txid').value.trim() || !payments.length));
+  $('downloadBtn').textContent = !sb ? 'Store is offline' : link ? '⬇ Download now' : order ? 'Check approval' : due ? 'Submit payment' : 'Get download link';
+}
+function openCheckout(id) {
+  current = items.find(i => i.id === id);
+  discount = 0; code = link = '';
+  $('checkoutForm').reset();
+  say(publicCodes.length ? 'Codes: ' + publicCodes.map(c => `${c.code} (${c.percent}% off)`).join(', ') : '');
+  $('coItem').textContent = current.title;
+  $('coMeta').textContent = `v${current.version} · ${current.size} · APK`;
+  renderPayments();
+  loadPayments(); // latest numbers each time checkout opens
+}
+grid.addEventListener('click', e => {
+  const btn = e.target.closest('button[popovertarget="checkoutModal"]');
+  if (btn) openCheckout(btn.closest('.card-shell').dataset.id);
+});
+async function applyCoupon() {
+  if (!current || !sb) return;
+  const item = current, value = $('coupon').value.trim().toUpperCase();
+  const { data, error } = await sb.rpc('quote_coupon', { p_code: value });
+  if (item !== current || value !== $('coupon').value.trim().toUpperCase()) return;
+  discount = data ?? 0; code = data ? value : '';
+  say(error ? 'Could not check the code.' : data ? `${value}: ${data}% off.` : 'Invalid coupon code.');
+  updateCheckout();
+}
+$('applyCoupon').addEventListener('click', applyCoupon);
+$('coupon').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); applyCoupon(); } });
+$('coupon').addEventListener('input', () => { discount = 0; code = ''; say(''); updateCheckout(); });
+$('txid').addEventListener('input', updateCheckout);
+$('checkoutForm').addEventListener('submit', e => e.preventDefault());
+$('downloadBtn').addEventListener('click', async () => {
+  if (!current || !sb || busy) return;
+  if (link) { // opened directly from the tap so popup blockers allow it
+    Object.assign(document.createElement('a'), { href: link, target: '_blank', rel: 'noopener noreferrer' }).click();
+    return;
+  }
+  const item = current; busy = true; updateCheckout();
+  try {
+    let id = orders[item.id];
+    if (!id) {
+      const { data, error } = await sb.rpc('create_order', { p_game_id: item.id, p_coupon: code,
+        p_method: document.querySelector('input[name="method"]:checked')?.value ?? null, p_txid: $('txid').value });
+      if (error) throw error;
+      id = orders[item.id] = data.order_id; save(KEYS.orders, orders);
+    }
+    const { data, error } = await sb.rpc('get_download', { p_order_id: id });
+    if (error) throw error;
+    if (!data || data.status === 'rejected') { delete orders[item.id]; save(KEYS.orders, orders); }
+    if (item !== current) return;
+    link = downloadUrl(data?.url);
+    say(link ? 'Your download is ready.' : data?.status === 'pending' ? 'Payment received for review. Come back on this device to check.'
+      : data?.status === 'approved' ? 'No download link has been added yet.' : 'Payment was not approved. Check your TxID.');
+  } catch (e) { if (item === current) say(e.message || 'Network error. Try again.'); }
+  finally { busy = false; updateCheckout(); }
+});
+
+/* ---------- Admin: the database enforces these permissions (see schema.sql) ---------- */
+const itemForm = $('itemForm');
+const note = m => { $('adminMsg').textContent = m; };
+let files = {}, coupons = [], pending = [];
+const row = (label, ...buttons) => `<li class="coupon-item"><span>${label}</span><span class="inline">${buttons.join('')}</span></li>`;
+const button = (text, act, id) => `<button type="button" class="btn btn-small" data-act="${act}" data-id="${esc(id)}">${text}</button>`;
+async function renderAdmin() {
+  const [f, c, o] = await Promise.all([
+    sb.from('game_downloads').select('*'), sb.from('coupons').select('*'),
+    sb.from('orders').select('*').eq('status', 'pending').order('created_at')
+  ]);
+  if (f.error || c.error || o.error) return note('Could not load admin data.');
+  files = Object.fromEntries(f.data.map(r => [r.game_id, r.url])); coupons = c.data; pending = o.data;
+  const title = id => items.find(i => i.id === id)?.title ?? id;
+  $('adminList').innerHTML = items.map(i => row(`${esc(i.title)} · ${i.paid ? '৳' + esc(i.bdt) : 'Free'}`, button('Edit', 'edit', i.id), button('Delete', 'delete', i.id))).join('');
+  $('couponList').innerHTML = coupons.map(x => row(`${esc(x.code)} · ${x.percent}%${x.is_public ? ' · public' : ''}`, button('Delete', 'code', x.code))).join('');
+  $('orderList').innerHTML = pending.map(x => row(`${esc(title(x.game_id))} · ৳${x.amount_bdt} · ${esc(x.method)} ${esc(x.txid)}`,
+    button('Approve', 'approved', x.id), button('Reject', 'rejected', x.id))).join('') || '<li>Nothing waiting.</li>';
+}
+function syncPriceFields() {
+  const paid = $('itemPaid').checked;
+  $('itemBdt').disabled = $('itemUsd').disabled = !paid;
+}
+function resetItemForm() {
+  itemForm.reset();
+  $('itemId').value = '';
+  $('saveItem').textContent = 'Add item';
+  syncPriceFields();
+}
+async function renderPaySettings() {
+  $('savePay').disabled = true;
+  const { data, error } = await sb.from('payment_settings').select('*');
+  if (error) { $('payMsg').textContent = 'Could not load payment settings.'; return; }
+  $('paySettings').innerHTML = Object.entries(METHODS).map(([m, label]) => {
+    const p = data.find(x => x.method === m) ?? {};
+    return `<div class="stack" data-method="${m}">
+      <label class="switch">${label} enabled<input type="checkbox" role="switch" data-f="enabled"${p.enabled ? ' checked' : ''}></label>
+      <label class="field">${m === 'card' ? 'Merchant name or ID (optional)' : label + ' number'}<input data-f="number" maxlength="40" value="${esc(p.number)}"></label>
+      <label class="field">Instructions<textarea data-f="instructions" maxlength="500">${esc(p.instructions)}</textarea></label>
+      <label class="field">Payment link (optional, https)<input type="url" data-f="link" value="${esc(p.link)}"></label></div>`;
+  }).join('');
+  $('savePay').disabled = false;
+}
+$('savePay').addEventListener('click', async () => {
+  const msg = t => { $('payMsg').textContent = t; };
+  const rows = [...$('paySettings').querySelectorAll('[data-method]')].map(box => {
+    const f = name => box.querySelector(`[data-f="${name}"]`);
+    return { method: box.dataset.method, enabled: f('enabled').checked, number: f('number').value.trim(),
+      instructions: f('instructions').value.trim(), link: f('link').value.trim(), updated_at: new Date().toISOString() };
+  });
+  if (rows.some(r => r.link && !r.link.startsWith('https://'))) return msg('Links must start with https://');
+  if (rows.some(r => r.enabled && r.method !== 'card' && !r.number)) return msg('Add a number for each enabled wallet.');
+  if (rows.some(r => r.enabled && r.method === 'card' && !r.link && !r.instructions)) return msg('Add a card link or note.');
+  const { error } = await sb.from('payment_settings').upsert(rows);
+  if (error) return msg(error.message);
+  msg('Saved for everyone.');
+  await loadPayments();
+});
+
+async function done(result, message) {
+  if (result.error) return note(result.error.message);
+  note(message); await loadShared(); await renderAdmin();
+}
+async function login() {
+  if (!sb) { $('pinMsg').textContent = 'Supabase is not configured.'; return; }
+  const { error } = await sb.auth.signInWithPassword({ email: $('adminUser').value.trim(), password: $('adminPass').value });
+  $('adminPass').value = '';
+  const ok = !error && (await sb.rpc('is_admin')).data === true;
+  if (location.hash !== ADMIN_HASH || !ok) { await sb.auth.signOut({ scope: 'local' }); $('pinMsg').textContent = 'Sign-in failed.'; return; }
+  $('pinMsg').textContent = '';
+  $('pinForm').hidden = true; $('adminPanel').hidden = false;
+  resetItemForm(); await loadShared(); await renderAdmin(); await renderPaySettings();
+}
+const ADMIN_HASH = '#/admin';
+const adminModal = $('adminModal');
+$('pinForm').addEventListener('submit', e => { e.preventDefault(); login(); });
+
+function lockAdmin() {
+  $('pinForm').reset(); $('pinForm').hidden = false; $('adminPanel').hidden = true;
+  $('pinMsg').textContent = $('adminMsg').textContent = '';
+  $('adminList').innerHTML = $('couponList').innerHTML = $('orderList').innerHTML = $('paySettings').innerHTML = $('payMsg').textContent = '';
+}
+function syncRoute() {
+  const wanted = location.hash === ADMIN_HASH;
+  const open = adminModal.matches(':popover-open');
+  if (wanted && !open) { lockAdmin(); adminModal.showPopover(); }
+  else if (!wanted && open) adminModal.hidePopover();
+}
+// Closing the window (X, Esc, tap outside) logs out and leaves the route
+adminModal.addEventListener('toggle', e => {
+  if (e.newState !== 'closed') return;
+  lockAdmin(); sb?.auth.signOut({ scope: 'local' });
+  if (location.hash === ADMIN_HASH) history.replaceState(null, '', location.pathname + location.search);
+});
+addEventListener('hashchange', syncRoute);
+addEventListener('popstate', syncRoute);
+
+$('itemPaid').addEventListener('change', syncPriceFields);
+$('cancelEdit').addEventListener('click', resetItemForm);
+itemForm.addEventListener('submit', e => e.preventDefault());
+
+$('saveItem').addEventListener('click', async () => {
+  const val = id => $(id).value.trim();
+  const paid = $('itemPaid').checked, apk = val('itemApk');
+  const bdt = paid ? Math.round(Number(val('itemBdt'))) : 0, usd = paid ? Number(val('itemUsd')) : 0;
+  if (!val('itemTitle')) return note('Enter a title.');
+  if (paid && !(bdt > 0 && usd > 0)) return note('Paid items need BDT and USD prices above 0.');
+  if (apk && !downloadUrl(apk)) return note('APK link must be https:// and on a different host.');
+  if (val('itemCover') && !safeUrl(val('itemCover'))) return note('Cover link must start with http:// or https://');
+  const item = { title: val('itemTitle'), type: val('itemType'), version: val('itemVersion') || '1.0.0', size: val('itemSize'),
+    description: val('itemDesc'), cover: val('itemCover'), paid, bdt, usd };
+  if (val('itemId')) item.id = val('itemId');
+  const saved = await sb.from('games').upsert(item).select('id').single();
+  if (saved.error) return note(saved.error.message);
+  $('itemId').value = saved.data.id;
+  const file = apk ? await sb.from('game_downloads').upsert({ game_id: saved.data.id, url: apk })
+    : await sb.from('game_downloads').delete().eq('game_id', saved.data.id);
+  if (!file.error) resetItemForm();
+  done(file, 'Saved for everyone.');
+});
+$('adminPanel').addEventListener('click', async e => {
+  const btn = e.target.closest('button[data-act]');
+  if (!btn) return;
+  const { act, id } = btn.dataset;
+  if (act === 'edit') {
+    const item = { ...items.find(i => i.id === id), apk: files[id] ?? '' };
+    const fields = { itemId:'id', itemTitle:'title', itemType:'type', itemVersion:'version', itemSize:'size', itemDesc:'desc', itemCover:'cover', itemApk:'apk', itemBdt:'bdt', itemUsd:'usd' };
+    for (const [el, key] of Object.entries(fields)) $(el).value = item[key] ?? '';
+    $('itemPaid').checked = item.paid;
+    $('saveItem').textContent = 'Update item';
+    syncPriceFields(); itemForm.scrollIntoView();
+  } else if (act === 'delete') {
+    if (confirm('Delete this item and its orders?')) done(await sb.from('games').delete().eq('id', id), 'Deleted.');
+  } else if (act === 'code') {
+    done(await sb.from('coupons').delete().eq('code', id), 'Coupon deleted.');
+  } else {
+    done(await sb.from('orders').update({ status: act }).eq('id', id), 'Order ' + act + '.');
+  }
+});
+$('addCoupon').addEventListener('click', async () => {
+  const c = $('newCode').value.trim().toUpperCase(), percent = Number($('newPercent').value);
+  if (!/^[A-Z0-9]{3,20}$/.test(c) || !Number.isInteger(percent) || percent < 1 || percent > 100)
+    return note('Code: 3–20 letters/numbers. Discount: 1–100.');
+  const result = await sb.from('coupons').upsert({ code: c, percent, is_public: $('newPublic').checked });
+  if (!result.error) $('newCode').value = $('newPercent').value = '';
+  done(result, 'Coupon saved.');
+});
+
+/* ---------- 3D interaction ---------- */
+const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+const lite = $('lite');
+const stage = $('stage'), cube = $('cube');
+const motionOff = () => lite.checked; // the toggle has the final say
+const spot = document.body.appendChild(Object.assign(document.createElement('div'), { className: 'spot' }));
+spot.setAttribute('aria-hidden', 'true');
+
+const lowSpec = navigator.deviceMemory <= 2 || navigator.hardwareConcurrency <= 2 || navigator.connection?.saveData === true ||
+  (matchMedia('(pointer: coarse)').matches && (navigator.deviceMemory <= 4 || navigator.hardwareConcurrency <= 4));
+const savedLite = () => load(KEYS.lite, null, v => typeof v === 'boolean'); // null until chosen by hand
+function autoLite() {
+  const saved = savedLite();
+  lite.checked = saved ?? (reduced.matches || lowSpec);
+  document.body.classList.toggle('motion-on', saved === false);
+}
+autoLite();
+
+/* Monolith rig: spring toward a target pose, with yaw momentum. Units: degrees, seconds. */
+const REST_X = -14, STIFF = 120, DAMP = 16, DRAG_PX = 6;
+let rotX = REST_X, rotY = 0, velX = 0, velY = 0;   // drawn pose
+let aimX = REST_X, aimY = 0, spin = 0;             // target pose
+let drag = null, raf = 0, last = 0, blockClick = false, downFace = null;
+const look = { x: 0, y: 0, tx: 0, ty: 0 };         // parallax, -1..1
+const rings = stage.querySelectorAll('.ring');
+const clamp = (n, m) => Math.max(-m, Math.min(m, n));
+
+const float = on => {
+  cube.style.animationName = on ? 'lift' : 'none';
+  cube.style.animationDuration = '5s';
+  cube.style.animationTimingFunction = 'ease-in-out';
+};
+
+function paintLook() {
+  rings.forEach((r, n) => { const d = n ? -10 : 16; r.style.translate = `${(look.x * d).toFixed(1)}px ${(look.y * d).toFixed(1)}px`; });
+  spot.style.translate = `${(look.x * 30).toFixed(1)}px ${(look.y * 12).toFixed(1)}px`;
+}
+
+function frame(now) {
+  const dt = Math.max(0, Math.min((now - last) / 1000, 1 / 30));
+  last = now;
+  if (!drag) {
+    spin *= Math.exp(-2 * dt);
+    if (Math.abs(spin) < 2) spin = 0;
+    aimY += spin * dt;
+    aimX += (REST_X - aimX) * (1 - Math.exp(-4 * dt));
+  }
+  velX += ((aimX - rotX) * STIFF - velX * DAMP) * dt;
+  velY += ((aimY - rotY) * STIFF - velY * DAMP) * dt;
+  rotX += velX * dt;
+  rotY += velY * dt;
+  if (Math.abs(rotY) > 360) { const turn = 360 * Math.sign(rotY); rotY -= turn; aimY -= turn; }
+  cube.style.transform = `rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg)`;
+
+  const ease = 1 - Math.exp(-5 * dt);
+  look.x += (look.tx - look.x) * ease;
+  look.y += (look.ty - look.y) * ease;
+  const settled = !drag && !spin &&
+    [aimX - REST_X, aimX - rotX, aimY - rotY].every(n => Math.abs(n) < 0.05) &&
+    [velX, velY].every(n => Math.abs(n) < 0.5) &&
+    Math.abs(look.tx - look.x) < 0.002 && Math.abs(look.ty - look.y) < 0.002;
+  paintLook();
+  raf = settled ? 0 : requestAnimationFrame(frame); // sleep until the next input
+}
+
+function stop() { cancelAnimationFrame(raf); raf = 0; }
+function start() {
+  if (raf || motionOff() || document.hidden) return;
+  last = performance.now();
+  raf = requestAnimationFrame(frame);
+}
+
+function reset3D() {
+  stop();
+  drag = null;
+  rotX = aimX = REST_X; rotY = aimY = velX = velY = spin = 0;
+  look.x = look.y = look.tx = look.ty = 0;
+  cube.classList.remove('is-dragging');
+  grid.querySelectorAll('.card').forEach(c => clearCard(c));
+  if (motionOff()) { // CSS shows the flat front face
+    cube.style.animationName = cube.style.transform = '';
+    stage.style.touchAction = '';
+    rings.forEach(r => { r.style.translate = ''; });
+    spot.style.translate = '';
+    return;
+  }
+  stage.style.touchAction = 'none';
+  float(true);
+  start();
+}
+
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { cancelTilt(); drag = null; cube.classList.remove('is-dragging'); if (!motionOff()) float(true); stop(); }
+  else start();
+});
+
+stage.addEventListener('pointerdown', e => {
+  if (!e.isPrimary || e.button !== 0) return;
+  downFace = e.target.closest('.face');
+  blockClick = Math.abs(spin) > 90; // tap that stops a fast spin opens nothing
+  if (motionOff()) return;
+  stage.setPointerCapture(e.pointerId);
+  spin = 0; aimX = rotX; aimY = rotY;
+  drag = { id: e.pointerId, x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, t: e.timeStamp, v: 0, active: false };
+  start();
+});
+stage.addEventListener('pointermove', e => {
+  if (!drag || e.pointerId !== drag.id) return;
+  if (!drag.active) {
+    if (Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) <= DRAG_PX) return;
+    drag.active = blockClick = true;
+    cube.classList.add('is-dragging');
+    float(false);
+  }
+  const yaw = (e.clientX - drag.x) * 0.6;
+  aimY += yaw;
+  aimX = clamp(aimX - (e.clientY - drag.y) * 0.35, 50);
+  drag.v = drag.v * 0.3 + (yaw / (Math.max(e.timeStamp - drag.t, 8) / 1000)) * 0.7;
+  Object.assign(drag, { x: e.clientX, y: e.clientY, t: e.timeStamp });
+});
+function endDrag(e) {
+  if (!drag || e.pointerId !== drag.id) return;
+  const flung = drag.active && e.type === 'pointerup' && e.timeStamp - drag.t <= 80;
+  spin = flung ? clamp(drag.v, 720) : 0;
+  if (drag.active) { cube.classList.remove('is-dragging'); float(true); }
+  drag = null;
+  start();
+}
+stage.addEventListener('pointerup', endDrag);
+stage.addEventListener('pointercancel', endDrag);
+stage.addEventListener('lostpointercapture', endDrag);
+/* Parallax: mouse, plus tilt on phones that report it without a permission prompt */
+function aimLook(x, y) {
+  if (Math.abs(x - look.tx) < 0.01 && Math.abs(y - look.ty) < 0.01) return; // ignore jitter
+  look.tx = x; look.ty = y;
+  start();
+}
+addEventListener('pointermove', e => {
+  if (e.pointerType !== 'mouse' || motionOff()) return;
+  aimLook((e.clientX / innerWidth) * 2 - 1, (e.clientY / innerHeight) * 2 - 1);
+}, { passive: true });
+let tiltZero = null;
+addEventListener('deviceorientation', e => {
+  if (e.gamma == null || e.beta == null || motionOff()) return;
+  tiltZero ||= { g: e.gamma, b: e.beta };
+  aimLook(clamp((e.gamma - tiltZero.g) / 25, 1), clamp((e.beta - tiltZero.b) / 25, 1));
+}, { passive: true });
+
+/* Red flash on the stage */
+const flash = document.createElement('div');
+flash.setAttribute('aria-hidden', 'true');
+flash.style.cssText = 'place-self:stretch;pointer-events:none;opacity:0;background:radial-gradient(circle,#ff3347cc,#c1121f55 35%,transparent 68%)';
+stage.append(flash);
+const pulse = () => flash.animate?.([{ opacity: 0 }, { opacity: 1, offset: 0.25 }, { opacity: 0 }], 360);
+
+/* ---------- Face clicks ---------- */
+const featured = () => items.find(i => i.type !== 'app' && i.paid) || items[0];
+function showFilter(value) {
+  $('search').value = '';
+  $('f-' + value).checked = true;
+  applyFilters();
+  $('libTitle').scrollIntoView({ block: 'center' });
+}
+function showItem(item) {
+  if (!item) return showFilter('all');
+  openCheckout(item.id);
+  $('checkoutModal').showPopover();
+}
+const faceActions = {
+  f1: () => showItem(featured()),
+  f2: () => showItem(items.find(i => /asylum|hospital|ward/i.test(`${i.title} ${i.desc}`))),
+  f3: () => showFilter('games'),
+  f4: () => showItem(items[items.length - 1]), // most recently added
+  f5: () => showFilter('all'),
+  f6: () => showFilter('free')
+};
+let opening = 0;
+stage.addEventListener('click', e => {
+  const face = downFace || e.target.closest('.face');
+  downFace = null;
+  if (blockClick || !face || opening) return;
+  const key = Object.keys(faceActions).find(k => face.classList.contains(k));
+  if (!key) return;
+  if (motionOff()) return faceActions[key]();
+  pulse();
+  opening = setTimeout(() => { opening = 0; faceActions[key](); }, 180); // let the flash show
+});
+cube.querySelectorAll('.face').forEach(f => { f.style.cursor = 'pointer'; });
+
+/* Front face follows the Admin catalog */
+function syncCube() {
+  const item = featured();
+  const face = cube.querySelector('.f1');
+  face.querySelector('b').textContent = item ? item.icon || '💀' : '💀';
+  face.lastChild.textContent = item ? item.title : 'Featured';
+  face.style.textAlign = 'center';
+}
+
+lite.addEventListener('change', () => {
+  save(KEYS.lite, lite.checked);
+  document.body.classList.toggle('motion-on', !lite.checked);
+  reset3D();
+});
+reduced.addEventListener?.('change', () => { autoLite(); reset3D(); });
+
+const CARD_VARS = ['--rx', '--ry', '--mx', '--my'];
+const cardPose = new WeakMap();
+let tiltNext = null, tiltRaf = 0;
+function cancelTilt() { cancelAnimationFrame(tiltRaf); tiltRaf = 0; tiltNext = null; }
+function clearCard(c) {
+  if (tiltNext?.card === c) cancelTilt();
+  cardPose.delete(c);
+  CARD_VARS.forEach(v => c.style.removeProperty(v));
+}
+function tiltCard(e) {
+  const card = e.target.closest('.card');
+  if (!card || motionOff()) return;
+  tiltNext = { card, cx: e.clientX, cy: e.clientY }; // latest position wins
+  tiltRaf ||= requestAnimationFrame(applyTilt);
+}
+function applyTilt() {
+  tiltRaf = 0;
+  if (!tiltNext || motionOff()) return;
+  const { card, cx, cy } = tiltNext;
+  const r = card.parentElement.getBoundingClientRect();
+  const unit = n => Math.max(0, Math.min(1, n));
+  const x = unit((cx - r.left) / r.width), y = unit((cy - r.top) / r.height);
+  const pose = [(0.5 - y) * 10, (x - 0.5) * 10, x * 100, y * 100];
+  const old = cardPose.get(card);
+  if (old && pose.every((v, n) => Math.abs(v - old[n]) < 0.25)) return;
+  cardPose.set(card, pose);
+  pose.forEach((v, n) => card.style.setProperty(CARD_VARS[n], v.toFixed(2) + (n < 2 ? 'deg' : '%')));
+}
+grid.addEventListener('pointerdown', tiltCard);
+grid.addEventListener('pointermove', tiltCard);
+grid.addEventListener('pointerout', e => {
+  const card = e.target.closest('.card');
+  if (card && !card.contains(e.relatedTarget)) clearCard(card);
+});
+grid.addEventListener('pointercancel', e => { const c = e.target.closest('.card'); if (c) clearCard(c); });
+
+let scrollTimer;
+addEventListener('touchmove', e => {
+  if (e.target.closest?.('#stage') && drag?.active) return;
+  document.body.classList.add('is-scrolling');
+  clearTimeout(scrollTimer);
+  scrollTimer = setTimeout(() => document.body.classList.remove('is-scrolling'), 200);
+}, { passive: true });
+
+render();
+reset3D();
+
+// Hosts that serve index.html for /admin get sent to the hash route
+if (/\/admin\/?$/.test(location.pathname)) {
+  history.replaceState(null, '', location.pathname.replace(/admin\/?$/, '') + ADMIN_HASH);
+}
+syncRoute();
+loadShared().catch(() => {}); // offline: cached catalog stays
+})();
+</script>
+<!--
+DEPLOYMENT CHECKLIST. JavaScript in this page cannot stop DDoS; that happens at the CDN/host.
+[ ] DNS: proxy through Cloudflare with SSL "Full (strict)". On Vercel or Netlify, check
+    their guidance first; Vercel recommends DNS-only and its own firewall instead.
+[ ] Cache: HTML short edge TTL with revalidation, purge on deploy. Never cache /api/*.
+    Versioned static files can be cached for a year.
+[ ] Challenges: no blanket "Under Attack" mode or country blocks; challenge only abusive patterns.
+[ ] Rate limits (once a backend exists): strict on checkout, coupon, TxID and login POSTs.
+[ ] Origin: accept traffic only from the CDN (Tunnel, or authenticated origin pulls plus
+    firewall allowlist). Managed static hosts have no origin IP for you to lock.
+[ ] Downloads: serve APKs from object storage or a releases host, not this HTML host.
+[ ] Server side: verify payments, coupons and admin access; issue expiring download links.
+-->
+</body>
+</html>
