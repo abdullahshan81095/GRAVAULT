@@ -396,6 +396,9 @@ body:has(#lite:checked) .card:is(:hover,:active),body:has(#lite:checked) .cube{w
       <legend>Pay, then enter TxID</legend>
       <div class="methods" id="payMethods" style="grid-template-columns:repeat(auto-fit,minmax(70px,1fr))"></div>
       <p class="hint" id="payInfo"></p>
+      <label class="field">আপনার Gmail (এই Gmail-এই game access যাবে)
+        <input id="gmail" type="email" autocomplete="email" maxlength="100" placeholder="name@gmail.com">
+      </label>
       <label class="field">Transaction ID (TxID)
         <input id="txid" autocomplete="off" autocapitalize="characters" maxlength="40" placeholder="Enter TxID">
       </label>
@@ -665,18 +668,27 @@ $('downloadBtn').addEventListener('click', async () => {
   const item = current; busy = true; updateCheckout();
   try {
     let id = orders[item.id];
+    const gmail = $('gmail').value.trim().toLowerCase() || localStorage.getItem('gv_gmail') || '';
+    if (!id && total() > 0) {
+      if (!/^[^@\s]+@gmail\.com$/.test(gmail)) throw new Error('সঠিক Gmail দিন।');
+      try { localStorage.setItem('gv_gmail', gmail); } catch {}
+    }
     if (!id) {
       const { data, error } = await sb.rpc('create_order', { p_game_id: item.id, p_coupon: code,
         p_method: document.querySelector('input[name="method"]:checked')?.value ?? null, p_txid: $('txid').value });
       if (error) throw error;
       id = orders[item.id] = data.order_id; save(KEYS.orders, orders);
     }
+    if (gmail) {
+      const r = await sb.rpc('set_buyer_email', { p_order_id: String(id), p_email: gmail });
+      if (r.error) throw r.error;
+    }
     const { data, error } = await sb.rpc('get_download', { p_order_id: id });
     if (error) throw error;
     if (!data || data.status === 'rejected') { delete orders[item.id]; save(KEYS.orders, orders); }
     if (item !== current) return;
     link = downloadUrl(data?.url);
-    say(link ? 'Your download is ready.' : data?.status === 'pending' ? 'Payment received for review. Come back on this device to check.'
+    say(link ? 'Link ready. ১-২ মিনিট পর আপনার দেওয়া Gmail দিয়ে খুলুন।' : data?.status === 'pending' ? 'Payment received for review. Come back on this device to check.'
       : data?.status === 'approved' ? 'No download link has been added yet.' : 'Payment was not approved. Check your TxID.');
   } catch (e) { if (item === current) say(e.message || 'Network error. Try again.'); }
   finally { busy = false; updateCheckout(); }
